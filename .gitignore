@@ -1,0 +1,22 @@
+# Node
+node_modules/
+build/
+dist/
+
+# Java
+target/
+*.class
+
+# Env
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

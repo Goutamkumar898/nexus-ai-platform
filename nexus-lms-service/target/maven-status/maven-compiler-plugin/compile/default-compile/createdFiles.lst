@@ -1,9 +1,0 @@
-com\nexus\lms\entity\StudentProgress$StudentProgressBuilder.class
-com\nexus\lms\entity\Course.class
-com\nexus\lms\LmsServiceApplication.class
-com\nexus\lms\service\LmsService.class
-com\nexus\lms\entity\Course$Difficulty.class
-com\nexus\lms\controller\LmsController.class
-com\nexus\lms\entity\Course$CourseBuilder.class
-com\nexus\lms\entity\StudentProgress.class
-com\nexus\lms\repository\CourseRepository.class

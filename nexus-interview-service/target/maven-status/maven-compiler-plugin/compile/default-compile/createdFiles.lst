@@ -1,6 +1,0 @@
-com\nexus\interview\InterviewServiceApplication.class
-com\nexus\interview\controller\InterviewController.class
-com\nexus\interview\entity\InterviewSession$InterviewSessionBuilder.class
-com\nexus\interview\entity\InterviewSession.class
-com\nexus\interview\service\InterviewService.class
-com\nexus\interview\repository\InterviewSessionRepository.class

@@ -1,9 +1,0 @@
-com\nexus\bi\service\BiService.class
-com\nexus\bi\repository\MetricRepository.class
-com\nexus\bi\BiServiceApplication.class
-com\nexus\bi\repository\NlQueryRepository.class
-com\nexus\bi\entity\Metric$MetricBuilder.class
-com\nexus\bi\controller\BiController.class
-com\nexus\bi\entity\Metric.class
-com\nexus\bi\entity\NlQuery.class
-com\nexus\bi\entity\NlQuery$NlQueryBuilder.class
