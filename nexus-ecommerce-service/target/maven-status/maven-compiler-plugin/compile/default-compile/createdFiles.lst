@@ -1,0 +1,9 @@
+com\nexus\ecommerce\repository\ProductRepository.class
+com\nexus\ecommerce\service\EcommerceService.class
+com\nexus\ecommerce\EcommerceServiceApplication.class
+com\nexus\ecommerce\controller\EcommerceController.class
+com\nexus\ecommerce\entity\Recommendation$RecommendationBuilder.class
+com\nexus\ecommerce\entity\Recommendation$Algorithm.class
+com\nexus\ecommerce\entity\Product.class
+com\nexus\ecommerce\entity\Recommendation.class
+com\nexus\ecommerce\entity\Product$ProductBuilder.class

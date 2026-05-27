@@ -1,0 +1,7 @@
+com\nexus\document\controller\DocumentController.class
+com\nexus\document\entity\Document.class
+com\nexus\document\entity\Document$DocumentBuilder.class
+com\nexus\document\repository\DocumentRepository.class
+com\nexus\document\DocumentServiceApplication.class
+com\nexus\document\service\DocumentService.class
+com\nexus\document\entity\Document$DocType.class

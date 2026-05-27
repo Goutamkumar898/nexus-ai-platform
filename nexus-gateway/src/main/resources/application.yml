@@ -1,0 +1,80 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: nexus-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+
+        - id: medical-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/medical/**
+          filters:
+            - StripPrefix=0
+
+        - id: document-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/document/**
+          filters:
+            - StripPrefix=0
+
+        - id: ecommerce-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/ecommerce/**
+          filters:
+            - StripPrefix=0
+
+        - id: interview-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/interview/**
+          filters:
+            - StripPrefix=0
+
+        - id: bi-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/bi/**
+          filters:
+            - StripPrefix=0
+
+        - id: security-service
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/security/**
+          filters:
+            - StripPrefix=0
+
+        - id: lms-service
+          uri: http://localhost:8088
+          predicates:
+            - Path=/api/lms/**
+          filters:
+            - StripPrefix=0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,routes
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

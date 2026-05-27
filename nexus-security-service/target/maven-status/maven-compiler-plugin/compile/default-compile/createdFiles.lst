@@ -1,0 +1,7 @@
+com\nexus\security\entity\SecurityEvent$SecurityEventBuilder.class
+com\nexus\security\entity\SecurityEvent$EventType.class
+com\nexus\security\SecurityServiceApplication.class
+com\nexus\security\entity\SecurityEvent.class
+com\nexus\security\controller\SecurityController.class
+com\nexus\security\service\SecurityService.class
+com\nexus\security\repository\SecurityEventRepository.class

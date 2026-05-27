@@ -1,0 +1,241 @@
+version: '3.8'
+
+services:
+
+  # ──────────────────────────────────────────────────────────
+  # Infrastructure
+  # ──────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: nexus-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: nexus123
+      MYSQL_DATABASE: nexus_auth
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - nexus-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pnexus123"]
+      timeout: 10s
+      retries: 10
+      interval: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexus-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - nexus-net
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: nexus-zookeeper
+    restart: always
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - nexus-net
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: nexus-kafka
+    restart: always
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: nexus-zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://nexus-kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - nexus-net
+
+  # ──────────────────────────────────────────────────────────
+  # Backend Microservices
+  # ──────────────────────────────────────────────────────────
+  nexus-auth:
+    build:
+      context: ./nexus-auth-service
+      dockerfile: Dockerfile
+    container_name: nexus-auth
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexus-net
+
+  nexus-medical:
+    build:
+      context: ./nexus-medical-service
+      dockerfile: Dockerfile
+    container_name: nexus-medical
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_medical?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: nexus-kafka:9092
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - nexus-net
+
+  nexus-document:
+    build:
+      context: ./nexus-document-service
+      dockerfile: Dockerfile
+    container_name: nexus-document
+    restart: always
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_document?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexus-net
+
+  nexus-ecommerce:
+    build:
+      context: ./nexus-ecommerce-service
+      dockerfile: Dockerfile
+    container_name: nexus-ecommerce
+    restart: always
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_ecommerce?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexus-net
+
+  nexus-interview:
+    build:
+      context: ./nexus-interview-service
+      dockerfile: Dockerfile
+    container_name: nexus-interview
+    restart: always
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_interview?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexus-net
+
+  nexus-bi:
+    build:
+      context: ./nexus-bi-service
+      dockerfile: Dockerfile
+    container_name: nexus-bi
+    restart: always
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_bi?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexus-net
+
+  nexus-security:
+    build:
+      context: ./nexus-security-service
+      dockerfile: Dockerfile
+    container_name: nexus-security
+    restart: always
+    ports:
+      - "8087:8087"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_security?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: nexus-kafka:9092
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - nexus-net
+
+  nexus-lms:
+    build:
+      context: ./nexus-lms-service
+      dockerfile: Dockerfile
+    container_name: nexus-lms
+    restart: always
+    ports:
+      - "8088:8088"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/nexus_lms?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: nexus123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nexus-net
+
+  # ──────────────────────────────────────────────────────────
+  # Frontend
+  # ──────────────────────────────────────────────────────────
+  nexus-frontend:
+    build:
+      context: ./nexus-frontend
+      dockerfile: Dockerfile
+    container_name: nexus-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - nexus-auth
+    networks:
+      - nexus-net
+
+volumes:
+  mysql_data:
+
+networks:
+  nexus-net:
+    driver: bridge
